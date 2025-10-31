@@ -1,0 +1,405 @@
+/* ===========================
+   RESET & BASE STYLES
+=========================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    color: rgba(0, 8, 10, 0.582);
+}
+
+
+/* ===========================
+   LAYOUT CONTAINER
+=========================== */
+
+.container {
+    display: flex;
+    min-height: 200vh;
+    gap: 5px;
+    padding: 30px;
+    background-color: #f0f2f5;
+}
+
+
+/* ===========================
+   LEFT COLUMN: LOGO + SIDEBAR
+=========================== */
+
+.layout-left {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+
+/* Logo container (top-left) */
+
+.logo-container {
+    width: 150px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff;
+    border-top-left-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+}
+
+.logo-container img {
+    max-height: 40px;
+    max-width: 100%;
+    display: block;
+}
+
+
+/* Sidebar below logo */
+
+.sidebar {
+    width: 150px;
+    background-color: lab(100% 0.01 -0.01);
+    color: black;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0 0 0 12px;
+    height: 100%;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+
+/* 🟢 Added for sidebar toggle */
+
+.sidebar.open {
+    width: 150px;
+    opacity: 1;
+    transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+.sidebar.closed {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding: 0;
+    transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+
+/* 🟢 End toggle styles */
+
+
+/* Sidebar heading */
+
+.sidebar h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.sidebar a {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar ul li {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 12px 20px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    text-align: center;
+}
+
+.sidebar ul li:hover {
+    background-color: rgb(255, 255, 255);
+    color: #ffd700;
+    transform: translateX(5px);
+}
+
+
+/* Divider line between sidebar and content */
+
+.divider {
+    width: 2px;
+    background-color: #ccc;
+}
+
+
+/* ===========================
+   MAIN CONTENT
+=========================== */
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: hsl(210, 20%, 98%);
+    gap: 5px;
+}
+
+
+/* ===========================
+   TOPBAR
+=========================== */
+
+.topbar {
+    height: 60px;
+    background-color: #fff;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.toggle-btn,
+.notification-btn,
+.logout-btn {
+    padding: 6px 6px;
+    cursor: pointer;
+    background-color: hsl(212, 94%, 51%);
+    border: none;
+    color: #fff;
+    border-radius: 50px;
+    transition: background-color 0.3s ease;
+}
+
+.toggle-btn:hover,
+.notification-btn:hover,
+.logout-btn:hover {
+    background-color: hsl(212, 65%, 58%);
+}
+
+.topbar-right button+button {
+    margin-left: 15px;
+}
+
+
+/* ===========================
+   PROFILE DROPDOWN
+=========================== */
+
+.profile-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-pic {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid hsl(212, 65%, 68%);
+}
+
+.profile-menu {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+    z-index: 100;
+}
+
+.profile-menu-item {
+    padding: 10px 15px;
+    background: none;
+    border: none;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.profile-menu-item:hover {
+    background-color: hsl(210, 20%, 95%);
+}
+
+
+/* ===========================
+   DASHBOARD
+=========================== */
+
+.dashboard {
+    padding: 20px;
+    flex: 1;
+}
+
+.cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.card {
+    background-color: white;
+    flex: 1 1 250px;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 2px 6px rgba(43, 42, 42, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.card p {
+    font-size: 24px;
+    margin-top: 10px;
+}
+
+
+/* ===========================
+   FORM OVERLAY (Right Slide)
+=========================== */
+
+.form-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.form-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.form-sidebar {
+    width: 320px;
+    max-width: 90%;
+    background-color: #fff;
+    padding: 25px;
+    margin: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateX(120%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.form-sidebar.show {
+    transform: translateX(0);
+}
+
+.form-sidebar input,
+.form-sidebar select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.form-sidebar button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background-color: hsl(212, 65%, 68%);
+    color: #fff;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.form-sidebar button:hover {
+    background-color: hwb(210 77% 18%);
+}
+
+
+/* ===========================
+   RESPONSIVE DESIGN
+=========================== */
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+    .layout-left {
+        flex-direction: row;
+    }
+    /* 🟢 Added responsive sidebar behavior */
+    .sidebar {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        height: calc(100% - 60px);
+        z-index: 1000;
+        border-radius: 0;
+        width: 150px;
+        transition: transform 0.3s ease;
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .sidebar.closed {
+        transform: translateX(-100%);
+    }
+    /* 🟢 End responsive sidebar */
+    .cards {
+        flex-direction: column;
+    }
+    .form-sidebar {
+        width: 90%;
+        margin: 10px;
+    }
+    .chart-container {
+        background-color: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 30px;
+        box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .chart-container h2 {
+        margin-bottom: 15px;
+        font-size: 18px;
+        color: #333;
+        text-align: center;
+    }
+}
