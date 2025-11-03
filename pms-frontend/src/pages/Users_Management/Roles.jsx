@@ -1,15 +1,15 @@
 import React, { useContext, useState } from "react";
 import { DataContext } from "../../context/DataContext";
-import { PERMISSIONS } from "../../constants/permissions";
+
 
 function Roles() {
-    const { roles, setRoles, addRole } = useContext(DataContext);
+    const { roles, addRole, updateRole, deleteRole } = useContext(DataContext);
     const [formData, setFormData] = useState({ name: "", permissions: [] });
     const [editId, setEditId] = useState(null);
     const [showForm, setShowForm] = useState(false);
 
+    // --- Handle input changes ---
     const handleChangeName = (e) => setFormData({ ...formData, name: e.target.value });
-
     const handlePermissionChange = (perm) => {
         const perms = formData.permissions.includes(perm)
             ? formData.permissions.filter((p) => p !== perm)
@@ -17,38 +17,40 @@ function Roles() {
         setFormData({ ...formData, permissions: perms });
     };
 
+    // --- Reset form ---
     const resetForm = () => {
         setFormData({ name: "", permissions: [] });
         setEditId(null);
         setShowForm(false);
     };
 
+    // --- Save (Add or Update) role ---
     const handleSave = () => {
         if (!formData.name.trim()) return alert("Role name is required!");
 
         if (editId) {
-            const updated = roles.map((r) =>
-                r.id === editId ? { ...r, name: formData.name, permissions: formData.permissions } : r
-            );
-            setRoles(updated);
+            updateRole(editId, { name: formData.name, permissions: formData.permissions });
         } else {
             addRole(formData.name, formData.permissions);
         }
+
         resetForm();
     };
 
+    // --- Edit role ---
     const handleEdit = (role) => {
         setFormData({ name: role.name, permissions: role.permissions });
         setEditId(role.id);
         setShowForm(true);
     };
 
+    // --- Delete role ---
     const handleDelete = (id) => {
         if (!window.confirm("Are you sure you want to delete this role?")) return;
-        setRoles(roles.filter((r) => r.id !== id));
+        deleteRole(id);
     };
 
-    // 🎨 Inline styles (same style as Users component)
+    // --- Styles ---
     const styles = {
         overlay: {
             position: "fixed",
@@ -71,7 +73,6 @@ function Roles() {
             display: "flex",
             flexDirection: "column",
             gap: "15px",
-            animation: "slideIn 0.3s ease",
         },
         input: {
             padding: "10px",
@@ -82,7 +83,7 @@ function Roles() {
         },
         checkboxLabel: {
             display: "flex",
-            alignItems: "center",
+            alignItems: "left",
             gap: "8px",
             fontSize: "14px",
             color: "#333",
@@ -137,7 +138,7 @@ function Roles() {
 
     return (
         <div style={{ padding: "20px" }}>
-            <h1 style={{ marginBottom: "20px" }}>Roles Management</h1>
+            <span style={{ fontWeight: "bold", fontSize: "16px", padding: "0 8px", color: "black" }}>Roles Management</span>
 
             {/* Add Role Button */}
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
@@ -211,7 +212,7 @@ function Roles() {
                         ))
                     ) : (
                         <tr>
-                            <td style={styles.td} colSpan="3" align="center">
+                            <td style={styles.td} colSpan="3" align="left">
                                 No roles found.
                             </td>
                         </tr>

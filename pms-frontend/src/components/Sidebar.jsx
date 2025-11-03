@@ -2,74 +2,221 @@ import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { DataContext } from "../context/DataContext";
 import { ROLES } from "../constants/roles";
+import {
+    FaTachometerAlt,
+    FaProjectDiagram,
+    FaUsers,
+    FaTasks,
+    FaClipboardList,
+    FaCogs,
+    FaFileAlt,
+    FaCalendarAlt
+} from "react-icons/fa";
 
 function Sidebar({ isOpen }) {
     const { currentUser } = useContext(DataContext);
     const [showUserManagement, setShowUserManagement] = useState(false);
+    const [showPlanning, setShowPlanning] = useState(false);
+    const [showResource, setShowResource] = useState(false);
 
     const toggleUserManagement = () => setShowUserManagement(!showUserManagement);
+    const togglePlanning = () => setShowPlanning(!showPlanning);
+    const toggleResource = (e) => {
+        e.stopPropagation();
+        setShowResource(!showResource);
+    };
 
-    const arrowStyle = {
+    const arrowStyle = (open) => ({
         display: "inline-block",
         marginLeft: "8px",
-        transition: "transform 0.3s",
-        transform: showUserManagement ? "rotate(90deg)" : "rotate(0deg)"
-    };
+        fontSize: "12px",
+        transition: "transform 0.3s ease",
+        transform: open ? "rotate(90deg)" : "rotate(0deg)",
+    });
 
-    const dropdownStyle = {
+    const dropdownStyle = (open) => ({
         listStyle: "none",
-        paddingLeft: 0,
-        marginTop: "5px",
-        display: showUserManagement ? "block" : "none",
-        textAlign: "center" // center the text
+        paddingLeft: "16px",
+        maxHeight: open ? "500px" : "0",
+        overflow: "hidden",
+        transition: "max-height 0.3s ease",
+    });
+
+    const buttonBaseStyle = {
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        padding: "6px 8px",
+        fontWeight: "bold",
+        fontSize: "13px",
+        textAlign: "left",
+        width: "100%",
+        color: "#000",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
     };
 
-    const dropdownItemStyle = {
-        padding: "5px 0"
-    };
+    const isAdminOrPM = currentUser.role === ROLES.ADMIN || currentUser.role === ROLES.PROJECT_MANAGER;
+    const isAssignedUser = currentUser.role === ROLES.USER || currentUser?.isAssigned;
 
     return (
-        <div className={`sidebar ${isOpen ? "open" : "closed"}`}>
-            <ul>
-                <li><Link to="/">Dashboard</Link></li>
+        <div
+            className={`sidebar ${isOpen ? "open" : "collapsed"}`}
+            style={{
+                width: isOpen ? "220px" : "60px",
+                transition: "width 0.3s ease",
+                background: "#f1f1f1",
+                height: "100vh",
+                overflowX: "hidden",
+                padding: "10px 0",
+            }}
+        >
+            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {/* Dashboard */}
+                <li>
+                    <Link
+                        to="/"
+                        style={{ display: "flex", alignItems: "center", padding: "8px", whiteSpace: "nowrap" }}
+                        title="Dashboard"
+                    >
+                        <FaTachometerAlt size={18} />
+                        <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Dashboard</span>
+                    </Link>
+                </li>
 
-                {(currentUser.role === ROLES.ADMIN || currentUser.role === ROLES.PROJECT_MANAGER) && (
-                    <li><Link to="/projects">Projects</Link></li>
-                )}
-
-                {currentUser.role === ROLES.ADMIN && (
+                {/* Projects */}
+                {isAdminOrPM && (
                     <li>
-                        <button
-                            onClick={toggleUserManagement}
-                            style={{
-                                background: "none",
-                                border: "none",
-                                cursor: "pointer",
-                                padding: "5px 0",
-                                fontWeight: "bold",
-                                fontSize: "14px",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                width: "100%"
-                            }}
+                        <Link
+                            to="/projects"
+                            style={{ display: "flex", alignItems: "center", padding: "8px", whiteSpace: "nowrap" }}
+                            title="Projects"
                         >
-                            Users_Mgt
-                            <span style={arrowStyle}>&#9654;</span>
-                        </button>
-                        {showUserManagement && (
-                            <ul style={dropdownStyle}>
-                                <li style={dropdownItemStyle}><Link to="/users">Users</Link></li>
-                                <li style={dropdownItemStyle}><Link to="/roles">Roles</Link></li>
-                                <li style={dropdownItemStyle}><Link to="/permissions">Permissions</Link></li>
-                            </ul>
-                        )}
+                            <FaProjectDiagram size={18} />
+                            <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Projects</span>
+                        </Link>
                     </li>
                 )}
 
-                <li><Link to="/tasks">Tasks</Link></li>
-                <li><Link to="/reports">Reports</Link></li>
-                <li><Link to="/settings">Settings</Link></li>
+                {/* Users Management */}
+                {currentUser.role === ROLES.ADMIN && (
+                    <li>
+                        <button onClick={toggleUserManagement} style={buttonBaseStyle} title="Users Management">
+                            <div style={{ display: "flex", alignItems: "center" }}>
+                                <FaUsers size={18} />
+                                <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Users Management</span>
+                            </div>
+                            {isOpen && <span style={arrowStyle(showUserManagement)}>&#9654;</span>}
+                        </button>
+                        <ul style={dropdownStyle(showUserManagement)}>
+                            <li>
+                                <Link to="/users" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Users">
+                                    Users
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/roles" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Roles">
+                                    Roles
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/permissions" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Permissions">
+                                    Permissions
+                                </Link>
+                            </li>
+                        </ul>
+                    </li>
+                )}
+
+                {/* Planning */}
+                {(isAdminOrPM || isAssignedUser) && (
+                    <li>
+                        <button onClick={togglePlanning} style={buttonBaseStyle} title="Planning">
+                            <div style={{ display: "flex", alignItems: "center" }}>
+                                <FaCalendarAlt size={18} />
+                                <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Planning</span>
+                            </div>
+                            {isOpen && <span style={arrowStyle(showPlanning)}>&#9654;</span>}
+                        </button>
+                        <ul style={dropdownStyle(showPlanning)}>
+                            <li>
+                                <Link to="/planning/activity" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Activity">
+                                    Activity
+                                </Link>
+                            </li>
+                            <li>
+                                <button onClick={toggleResource} style={{ ...buttonBaseStyle, fontWeight: "normal", fontSize: "13px" }} title="Resource">
+                                    <span style={{ display: isOpen ? "inline" : "none" }}>Resource</span>
+                                    {isOpen && <span style={arrowStyle(showResource)}>&#9654;</span>}
+                                </button>
+                                <ul style={dropdownStyle(showResource)}>
+                                    <li>
+                                        <Link to="/planning/resource/human-resource" style={{ display: "block", padding: "4px 0 4px 40px" }} title="Human Resource">
+                                            Human Resource
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link to="/planning/resource/material" style={{ display: "block", padding: "4px 0 4px 40px" }} title="Material">
+                                            Material
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                )}
+
+                {/* Tasks */}
+                <li>
+                    <Link
+                        to="/tasks"
+                        style={{ display: "flex", alignItems: "center", padding: "8px", whiteSpace: "nowrap" }}
+                        title="Tasks"
+                    >
+                        <FaTasks size={18} />
+                        <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Tasks</span>
+                    </Link>
+                </li>
+
+                {/* Reports */}
+                <li>
+                    <Link
+                        to="/reports"
+                        style={{ display: "flex", alignItems: "center", padding: "8px", whiteSpace: "nowrap" }}
+                        title="Reports"
+                    >
+                        <FaClipboardList size={18} />
+                        <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Reports</span>
+                    </Link>
+                </li>
+
+                {/* Document Management */}
+                {/* Document Management */}
+                <li>
+                    <Link
+                        to="/documents"
+                        style={{ display: "flex", alignItems: "center", padding: "8px", whiteSpace: "nowrap" }}
+                        title="Document Management"
+                    >
+                        <FaFileAlt size={18} />
+                        <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Document_Mgmt</span>
+                    </Link>
+                </li>
+
+
+
+                {/* Minute */}
+                <li>
+                    <Link
+                        to="/Minute"
+                        style={{ display: "flex", alignItems: "center", padding: "8px", whiteSpace: "nowrap" }}
+                        title="Minute"
+                    >
+                        <FaCogs size={18} />
+                        <span style={{ display: isOpen ? "inline" : "none", marginLeft: "8px" }}>Minute</span>
+                    </Link>
+                </li>
             </ul>
         </div>
     );

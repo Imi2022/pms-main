@@ -1,4 +1,5 @@
-import React, { useContext, useState } from "react";
+// src/pages/Users_Management/Permissions.jsx
+import React, { useContext, useState, useEffect } from "react";
 import { DataContext } from "../../context/DataContext";
 
 function Permissions() {
@@ -7,44 +8,61 @@ function Permissions() {
     const [editId, setEditId] = useState(null);
     const [showForm, setShowForm] = useState(false);
 
-    const handleChange = (e) => setFormData({ ...formData, name: e.target.value });
+    // Load permissions from localStorage on mount if state is empty
+    useEffect(() => {
+        const stored = localStorage.getItem("permissions");
+        if (stored && permissions.length === 0) {
+            setPermissions(JSON.parse(stored));
+        }
+    }, [permissions, setPermissions]);
 
+    // Persist permissions to localStorage whenever they change
+    useEffect(() => {
+        localStorage.setItem("permissions", JSON.stringify(permissions));
+    }, [permissions]);
+
+    // --- Handle input change ---
+    const handleChangeName = (e) => setFormData({ ...formData, name: e.target.value });
+
+    // --- Reset form ---
     const resetForm = () => {
         setFormData({ name: "" });
         setEditId(null);
         setShowForm(false);
     };
 
+    // --- Save (Add or Update) permission ---
     const handleSave = () => {
         if (!formData.name.trim()) return alert("Permission name is required!");
 
         if (editId) {
             setPermissions(
-                permissions.map((p) => (p.id === editId ? { ...p, name: formData.name } : p))
+                permissions.map((p) =>
+                    p.id === editId ? { ...p, permission_name: formData.name } : p
+                )
             );
         } else {
-            const exists = permissions.some(
-                (p) => p.name.toLowerCase() === formData.name.toLowerCase()
-            );
-            if (exists) return alert("Permission already exists!");
-            setPermissions([...permissions, { id: Date.now(), name: formData.name }]);
+            const newPermission = { id: Date.now(), permission_name: formData.name };
+            setPermissions([...permissions, newPermission]);
         }
 
         resetForm();
     };
 
+    // --- Edit permission ---
     const handleEdit = (perm) => {
-        setFormData({ name: perm.name });
+        setFormData({ name: perm.permission_name });
         setEditId(perm.id);
         setShowForm(true);
     };
 
+    // --- Delete permission ---
     const handleDelete = (id) => {
         if (!window.confirm("Are you sure you want to delete this permission?")) return;
         setPermissions(permissions.filter((p) => p.id !== id));
     };
 
-    // 🎨 Inline styles like Users component
+    // --- Styles ---
     const styles = {
         overlay: {
             position: "fixed",
@@ -59,7 +77,7 @@ function Permissions() {
             zIndex: 1000,
         },
         sidebar: {
-            width: "380px",
+            width: "400px",
             backgroundColor: "#fff",
             padding: "30px",
             borderRadius: "12px",
@@ -67,7 +85,6 @@ function Permissions() {
             display: "flex",
             flexDirection: "column",
             gap: "15px",
-            animation: "slideIn 0.3s ease",
         },
         input: {
             padding: "10px",
@@ -121,13 +138,12 @@ function Permissions() {
         actionButtons: {
             display: "flex",
             gap: "8px",
-            justifyContent: "center",
         },
     };
 
     return (
         <div style={{ padding: "20px" }}>
-            <h1 style={{ marginBottom: "20px" }}>Permissions Management</h1>
+            <span style={{ fontWeight: "bold", fontSize: "16px", padding: "0 8px", color: "black" }}>Permissions Management</span>
 
             {/* Add Permission Button */}
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
@@ -145,7 +161,7 @@ function Permissions() {
                             style={styles.input}
                             placeholder="Permission Name"
                             value={formData.name}
-                            onChange={handleChange}
+                            onChange={handleChangeName}
                         />
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                             <button style={styles.buttonPrimary} onClick={handleSave}>
@@ -163,6 +179,7 @@ function Permissions() {
             <table style={styles.table}>
                 <thead>
                     <tr>
+                        <th style={styles.th}>ID</th>
                         <th style={styles.th}>Permission Name</th>
                         <th style={styles.th}>Actions</th>
                     </tr>
@@ -171,7 +188,8 @@ function Permissions() {
                     {permissions.length > 0 ? (
                         permissions.map((p) => (
                             <tr key={p.id}>
-                                <td style={styles.td}>{p.name}</td>
+                                <td style={styles.td}>{p.id}</td>
+                                <td style={styles.td}>{p.permission_name}</td>
                                 <td style={styles.td}>
                                     <div style={styles.actionButtons}>
                                         <button style={styles.buttonPrimary} onClick={() => handleEdit(p)}>
@@ -186,7 +204,7 @@ function Permissions() {
                         ))
                     ) : (
                         <tr>
-                            <td style={styles.td} colSpan="2" align="center">
+                            <td style={styles.td} colSpan="3" align="left">
                                 No permissions found.
                             </td>
                         </tr>

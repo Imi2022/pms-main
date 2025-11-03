@@ -42,12 +42,12 @@ body {
 /* Logo container (top-left) */
 
 .logo-container {
-    width: 150px;
+    width: 220px;
     height: 60px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #fff;
+    align-items: left;
+    justify-content: left;
+    background-color: #ecedeedc;
     border-top-left-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     flex-shrink: 0;
@@ -76,7 +76,7 @@ body {
 }
 
 
-/* 🟢 Added for sidebar toggle */
+/* Sidebar toggle styles */
 
 .sidebar.open {
     width: 150px;
@@ -93,16 +93,13 @@ body {
 }
 
 
-/* 🟢 End toggle styles */
-
-
 /* Sidebar heading */
 
 .sidebar h2 {
     font-size: 24px;
     font-weight: bold;
     margin-bottom: 25px;
-    text-align: center;
+    text-align: left;
 }
 
 .sidebar a {
@@ -124,7 +121,7 @@ body {
     cursor: pointer;
     transition: all 0.3s ease;
     font-weight: 600;
-    text-align: center;
+    text-align: left;
 }
 
 .sidebar ul li:hover {
@@ -165,7 +162,7 @@ body {
     border-radius: 0 12px 12px 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     display: flex;
-    align-items: center;
+    align-items: left;
     justify-content: space-between;
     padding: 0 20px;
 }
@@ -173,7 +170,7 @@ body {
 .topbar-left,
 .topbar-right {
     display: flex;
-    align-items: center;
+    align-items: left;
     gap: 15px;
 }
 
@@ -254,16 +251,31 @@ body {
     flex: 1;
 }
 
+
+/* Cards container */
+
 .cards {
     display: flex;
-    gap: 20px;
     flex-wrap: wrap;
+    /* allow cards to wrap to new rows */
+    gap: 20px;
+    /* spacing between cards */
     margin-top: 20px;
+    justify-content: center;
+    /* center cards horizontally */
+    align-items: flex-start;
+    /* align card tops */
 }
+
+
+/* Individual card */
 
 .card {
     background-color: white;
     flex: 1 1 250px;
+    /* grow/shrink and base width */
+    max-width: 300px;
+    /* optional, limits card size */
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0px 2px 6px rgba(43, 42, 42, 0.1);
@@ -364,7 +376,6 @@ body {
     .layout-left {
         flex-direction: row;
     }
-    /* 🟢 Added responsive sidebar behavior */
     .sidebar {
         position: fixed;
         top: 60px;
@@ -381,9 +392,11 @@ body {
     .sidebar.closed {
         transform: translateX(-100%);
     }
-    /* 🟢 End responsive sidebar */
     .cards {
         flex-direction: column;
+        /* stack cards vertically */
+        align-items: center;
+        /* center cards horizontally */
     }
     .form-sidebar {
         width: 90%;
@@ -400,6 +413,6 @@ body {
         margin-bottom: 15px;
         font-size: 18px;
         color: #333;
-        text-align: center;
+        text-align: left;
     }
 }

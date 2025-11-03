@@ -3,15 +3,19 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { DataContext } from "../context/DataContext";
 
+const ROLES = {
+    ADMIN: "Admin",
+    PROJECT_MANAGER: "Project Manager",
+    USER: "User"
+};
+
 function Projects() {
-    const { projects, setProjects, tasks, users } = useContext(DataContext);
+    const { projects, setProjects, tasks, users, currentUser } = useContext(DataContext);
     const [formData, setFormData] = useState({
         title: "",
         description: "",
-        status: "pending",
         start_date: "",
         end_date: "",
-        created_by: 1
     });
     const [editId, setEditId] = useState(null);
     const [showForm, setShowForm] = useState(false);
@@ -25,9 +29,7 @@ function Projects() {
         try {
             const res = await axios.get(API_URL);
             setProjects(res.data);
-        } catch (err) {
-            console.error("Failed to fetch projects:", err);
-        }
+        } catch (err) { console.error("Failed to fetch projects:", err); }
     };
 
     const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -35,9 +37,9 @@ function Projects() {
     const addProject = async () => {
         if (!formData.title || !formData.description) return alert("All fields are required!");
         try {
-            const res = await axios.post(API_URL, formData);
+            const res = await axios.post(API_URL, { ...formData, created_by: currentUser.id });
             setProjects([...projects, res.data]);
-            setFormData({ title: "", description: "", status: "pending", start_date: "", end_date: "", created_by: 1 });
+            setFormData({ title: "", description: "", start_date: "", end_date: "" });
             setShowForm(false);
         } catch (err) { console.error(err); }
     };
@@ -46,10 +48,8 @@ function Projects() {
         setFormData({
             title: project.title,
             description: project.description,
-            status: project.status,
-            start_date: project.start_date || "",
-            end_date: project.end_date || "",
-            created_by: project.created_by
+            start_date: project.start_date ? project.start_date.split("T")[0] : "",
+            end_date: project.end_date ? project.end_date.split("T")[0] : "",
         });
         setEditId(project.project_id);
         setShowForm(true);
@@ -59,9 +59,18 @@ function Projects() {
         try {
             const res = await axios.put(`${API_URL}/${editId}`, formData);
             setProjects(projects.map(p => (p.project_id === editId ? res.data : p)));
-            setFormData({ title: "", description: "", status: "pending", start_date: "", end_date: "", created_by: 1 });
+            setFormData({ title: "", description: "", start_date: "", end_date: "" });
             setEditId(null);
             setShowForm(false);
+        } catch (err) { console.error(err); }
+    };
+
+    // Approve project (only Project Manager)
+    const approveProject = async (id) => {
+        if (currentUser.role !== ROLES.PROJECT_MANAGER) return alert("Only Project Managers can approve projects.");
+        try {
+            const res = await axios.post(`${API_URL}/${id}/approve`, { approved_by: currentUser.id });
+            setProjects(projects.map(p => (p.project_id === id ? res.data : p)));
         } catch (err) { console.error(err); }
     };
 
@@ -75,6 +84,8 @@ function Projects() {
 
     const viewProject = (project) => setViewProjectData(project);
 
+    const formatDate = (isoString) => isoString ? isoString.split("T")[0] : "-";
+
     const styles = {
         overlay: { position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", backgroundColor: "rgba(0,0,0,0.4)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 },
         modal: { backgroundColor: "#fff", padding: "25px", borderRadius: "10px", width: "500px", maxHeight: "90vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" },
@@ -87,24 +98,14 @@ function Projects() {
     };
 
     const projectTasks = viewProjectData
-        ? tasks
-            .filter(t => t.project_id === viewProjectData.project_id)
+        ? tasks.filter(t => t.project_id === viewProjectData.project_id)
             .map(t => ({ ...t, assigned_name: users.find(u => u.id === t.assigned_to)?.name || "-" }))
         : [];
 
     return (
         <div style={{ padding: "20px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "15px" }}>
-                <span
-                    style={{
-                        fontWeight: "bold",
-                        fontSize: "16px",
-                        padding: "0 8px",
-                        color: "black",
-                    }}
-                >
-                   Lists Of Projects
-                </span>
+                <span style={{ fontWeight: "bold", fontSize: "16px", padding: "0 8px", color: "black" }}>Lists Of Projects</span>
                 <button style={styles.button} onClick={() => setShowForm(true)}>+ Add Project</button>
             </div>
 
@@ -135,8 +136,12 @@ function Projects() {
                         <p><strong>Title:</strong> {viewProjectData.title}</p>
                         <p><strong>Description:</strong> {viewProjectData.description || "-"}</p>
                         <p><strong>Status:</strong> {viewProjectData.status || "-"}</p>
-                        <p><strong>Start Date:</strong> {viewProjectData.start_date || "-"}</p>
-                        <p><strong>End Date:</strong> {viewProjectData.end_date || "-"}</p>
+                        <p><strong>Start Date:</strong> {formatDate(viewProjectData.start_date)}</p>
+                        <p><strong>End Date:</strong> {formatDate(viewProjectData.end_date)}</p>
+
+                        {currentUser.role === ROLES.PROJECT_MANAGER && viewProjectData.status === "pending" && (
+                            <button style={{ ...styles.button, marginTop: "8px" }} onClick={() => approveProject(viewProjectData.project_id)}>Approve Project</button>
+                        )}
 
                         <h4>Tasks for this project:</h4>
                         {projectTasks.length > 0 ? (
@@ -160,6 +165,9 @@ function Projects() {
 
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "15px" }}>
                             <button style={styles.button} onClick={() => navigate(`/tasks?project_id=${viewProjectData.project_id}`)}>+ Add Task</button>
+                            <button style={styles.button} onClick={() => navigate(`//projects/${viewProjectData.project_id}`)}>+ Details</button>
+
+
                             <button style={styles.secondaryButton} onClick={() => setViewProjectData(null)}>Close</button>
                         </div>
                     </div>
@@ -184,8 +192,8 @@ function Projects() {
                             <td style={styles.td}>{p.title}</td>
                             <td style={styles.td}>{p.description || "-"}</td>
                             <td style={styles.td}>{p.status || "-"}</td>
-                            <td style={styles.td}>{p.start_date || "-"}</td>
-                            <td style={styles.td}>{p.end_date || "-"}</td>
+                            <td style={styles.td}>{formatDate(p.start_date)}</td>
+                            <td style={styles.td}>{formatDate(p.end_date)}</td>
                             <td style={styles.td}>
                                 <button style={styles.button} onClick={() => editProject(p)}>Edit</button>
                                 <button style={{ ...styles.button, backgroundColor: "#dc3545", marginLeft: "6px" }} onClick={() => deleteProject(p.project_id)}>Delete</button>
@@ -193,7 +201,7 @@ function Projects() {
                             </td>
                         </tr>
                     )) : (
-                        <tr><td colSpan="6" style={{ textAlign: "center", padding: "12px" }}>No projects available</td></tr>
+                        <tr><td colSpan="6" style={{ textAlign: "left", padding: "12px" }}>No projects available</td></tr>
                     )}
                 </tbody>
             </table>
@@ -202,7 +210,3 @@ function Projects() {
 }
 
 export default Projects;
-
-
-
-

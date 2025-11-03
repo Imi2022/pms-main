@@ -1,15 +1,17 @@
-import pool from "../db.js";
+// models/roleModel.js
+import pool from "../config/db.js"; // make sure config/db.js is ESM and exports default pool
 
 export const getAllRoles = async() => {
-    const result = await pool.query("SELECT * FROM roles ORDER BY id ASC");
-    return result.rows;
+    const { rows } = await pool.query("SELECT * FROM roles ORDER BY id ASC");
+    return rows;
 };
 
-export const createRole = async(name) => {
-    const result = await pool.query(
-        "INSERT INTO roles (name) VALUES ($1) RETURNING *", [name]
+export const createRole = async(name, permissions = []) => {
+    // permissions stored as JSONB. If your DB column is just text, adapt it.
+    const { rows } = await pool.query(
+        `INSERT INTO roles (name, permissions) VALUES ($1, $2) RETURNING *`, [name, JSON.stringify(permissions)]
     );
-    return result.rows[0];
+    return rows[0];
 };
 
 export const deleteRole = async(id) => {

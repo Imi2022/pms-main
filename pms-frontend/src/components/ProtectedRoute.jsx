@@ -14,7 +14,7 @@ function ProtectedRoute({ allowedRoles, children }) {
     // 2️⃣ Redirect to home or show access denied if role not allowed
     if (!allowedRoles.includes(currentUser.role)) {
         return (
-            <div style={{ padding: "40px", textAlign: "center" }}>
+            <div style={{ padding: "40px", textAlign: "left" }}>
                 <h2>Access Denied</h2>
                 <p>You do not have permission to view this page.</p>
             </div>

@@ -63,7 +63,7 @@ function Dashboard() {
         borderRadius: "10px",
         backgroundColor: "#fff",
         boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-        textAlign: "center",
+        textAlign: "left",
     };
 
     const cardContainer = {
@@ -113,7 +113,7 @@ function Dashboard() {
                 </div>
                 <div style={cardStyle}>
                     <h3>Total client</h3>
-                    <p style={{ fontSize: "24px", fontWeight: "bold" }}>{counts.client="4"}</p>
+                    <p style={{ fontSize: "24px", fontWeight: "bold" }}>{counts.client = "4"}</p>
                 </div>
             </div>
 

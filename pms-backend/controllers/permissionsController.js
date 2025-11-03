@@ -1,6 +1,7 @@
-import * as PermissionModel from "../models/permissionModel.js";
+const PermissionModel = require("../models/permissionModel");
 
-export const getPermissions = async(req, res) => {
+// GET /api/permissions
+const getPermissions = async(req, res) => {
     try {
         const permissions = await PermissionModel.getAllPermissions();
         res.json(permissions);
@@ -9,20 +10,48 @@ export const getPermissions = async(req, res) => {
     }
 };
 
-export const addPermission = async(req, res) => {
+// POST /api/permissions
+const addPermission = async(req, res) => {
     try {
-        const permission = await PermissionModel.createPermission(req.body.name);
-        res.json(permission);
+        const { name } = req.body;
+        if (!name) return res.status(400).json({ error: "Permission name is required" });
+
+        const newPermission = await PermissionModel.createPermission(name);
+        res.status(201).json(newPermission);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 };
 
-export const deletePermission = async(req, res) => {
+// PUT /api/permissions/:id
+const updatePermission = async(req, res) => {
     try {
-        await PermissionModel.deletePermission(req.params.id);
+        const { id } = req.params;
+        const { name } = req.body;
+
+        if (!name) return res.status(400).json({ error: "Permission name is required" });
+
+        const updatedPermission = await PermissionModel.updatePermission(id, name);
+        res.json(updatedPermission);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+// DELETE /api/permissions/:id
+const deletePermission = async(req, res) => {
+    try {
+        const { id } = req.params;
+        await PermissionModel.deletePermission(id);
         res.json({ message: "Permission deleted successfully" });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
+};
+
+module.exports = {
+    getPermissions,
+    addPermission,
+    updatePermission,
+    deletePermission,
 };

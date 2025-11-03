@@ -1,4 +1,4 @@
-import pool from "../db.js";
+import pool from "../config/db.js";
 
 export const assignPermissionToRole = async(role_id, permission_id) => {
     await pool.query(

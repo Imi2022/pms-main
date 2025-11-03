@@ -1,10 +1,13 @@
-import express from "express";
-import * as PermissionsController from "../controllers/permissionsController.js";
+const express = require("express");
+const PermissionsController = require("../controllers/permissionsController");
 
 const router = express.Router();
 
+// Define routes
 router.get("/", PermissionsController.getPermissions);
 router.post("/", PermissionsController.addPermission);
+router.put("/:id", PermissionsController.updatePermission);
 router.delete("/:id", PermissionsController.deletePermission);
 
-export default router;
+// ✅ IMPORTANT: export the router
+module.exports = router;

@@ -1,5 +1,6 @@
-import express from "express";
-import * as RolesController from "../controllers/rolesController.js";
+// routes/Role.js
+const express = require("express");
+const RolesController = require("../controllers/rolesController");
 
 const router = express.Router();
 
@@ -7,4 +8,4 @@ router.get("/", RolesController.getRoles);
 router.post("/", RolesController.addRole);
 router.delete("/:id", RolesController.deleteRole);
 
-export default router;
+module.exports = router;

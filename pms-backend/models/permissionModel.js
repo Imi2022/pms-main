@@ -1,19 +1,37 @@
-import pool from "../db.js";
+const pool = require("../config/db");
 
-export const getAllPermissions = async() => {
-    const result = await pool.query(
-        "SELECT * FROM permissions ORDER BY id ASC"
+// Get all permissions
+const getAllPermissions = async() => {
+    const { rows } = await pool.query(
+        "SELECT id, permission_name FROM permissions ORDER BY id ASC"
     );
-    return result.rows;
+    return rows;
 };
 
-export const createPermission = async(name) => {
-    const result = await pool.query(
-        "INSERT INTO permissions (name) VALUES ($1) RETURNING *", [name]
+// Create a new permission
+const createPermission = async(name) => {
+    const { rows } = await pool.query(
+        "INSERT INTO permissions (permission_name) VALUES ($1) RETURNING *", [name]
     );
-    return result.rows[0];
+    return rows[0];
 };
 
-export const deletePermission = async(id) => {
+// Update a permission
+const updatePermission = async(id, name) => {
+    const { rows } = await pool.query(
+        "UPDATE permissions SET permission_name = $1 WHERE id = $2 RETURNING *", [name, id]
+    );
+    return rows[0];
+};
+
+// Delete a permission
+const deletePermission = async(id) => {
     await pool.query("DELETE FROM permissions WHERE id = $1", [id]);
+};
+
+module.exports = {
+    getAllPermissions,
+    createPermission,
+    updatePermission,
+    deletePermission,
 };

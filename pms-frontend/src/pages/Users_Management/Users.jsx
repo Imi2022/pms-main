@@ -1,9 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import { DataContext } from "../../context/DataContext";
 
-
 function Users() {
-    const { users, setUsers, roles } = useContext(DataContext);
+    const { users, setUsers, roles, assignRoleToUser } = useContext(DataContext);
     const [formData, setFormData] = useState({ name: "", email: "", password: "", role: "" });
     const [editId, setEditId] = useState(null);
     const [showForm, setShowForm] = useState(false);
@@ -33,7 +32,10 @@ function Users() {
 
             if (newUser.error) return alert(newUser.error);
 
-            setUsers([...users, newUser]);
+            // Assign role using context function
+            assignRoleToUser(newUser.id, roles.find(r => r.name === formData.role)?.id);
+
+            setUsers([...users, { ...newUser, role: formData.role }]);
             resetForm();
         } catch (err) {
             console.error("Error adding user:", err);
@@ -83,7 +85,10 @@ function Users() {
 
             if (updated.error) return alert(updated.error);
 
-            setUsers(users.map((u) => (u.id === editId ? updated : u)));
+            // Assign updated role using context function
+            assignRoleToUser(editId, roles.find(r => r.name === formData.role)?.id);
+
+            setUsers(users.map((u) => (u.id === editId ? { ...updated, role: formData.role } : u)));
             resetForm();
         } catch (err) {
             console.error("Error updating user:", err);
@@ -97,163 +102,53 @@ function Users() {
         setShowForm(false);
     };
 
-    // 🎨 Styles
+    // 🎨 Styles (same as before)
     const styles = {
-        overlay: {
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            backgroundColor: "rgba(0,0,0,0.4)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-        },
-        sidebar: {
-            width: "380px",
-            backgroundColor: "#fff",
-            padding: "30px",
-            borderRadius: "12px",
-            boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "15px",
-            animation: "slideIn 0.3s ease",
-        },
-        input: {
-            padding: "10px",
-            borderRadius: "6px",
-            border: "1px solid #ccc",
-            fontSize: "14px",
-        },
-        select: {
-            padding: "10px",
-            borderRadius: "6px",
-            border: "1px solid #ccc",
-            fontSize: "14px",
-            backgroundColor: "#fff",
-        },
-        buttonPrimary: {
-            padding: "10px 18px",
-            borderRadius: "6px",
-            border: "none",
-            backgroundColor: "#007bff",
-            color: "#fff",
-            cursor: "pointer",
-            fontWeight: "bold",
-        },
-        buttonDanger: {
-            padding: "10px 18px",
-            borderRadius: "6px",
-            border: "none",
-            backgroundColor: "#dc3545",
-            color: "#fff",
-            cursor: "pointer",
-            fontWeight: "bold",
-        },
-        buttonAdd: {
-            backgroundColor: "#28a745",
-            color: "#fff",
-            padding: "10px 18px",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: "bold",
-        },
-        table: {
-            width: "100%",
-            borderCollapse: "collapse",
-            marginTop: "20px",
-        },
-        th: {
-            padding: "12px",
-            backgroundColor: "#f2f2f2",
-            textAlign: "left",
-            borderBottom: "2px solid #ddd",
-        },
-        td: {
-            padding: "10px",
-            borderBottom: "1px solid #ddd",
-        },
-        actionButtons: {
-            display: "flex",
-            gap: "8px",
-        },
+        overlay: { position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", backgroundColor: "rgba(0,0,0,0.4)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 },
+        sidebar: { width: "380px", backgroundColor: "#fff", padding: "30px", borderRadius: "12px", boxShadow: "0 12px 30px rgba(0,0,0,0.25)", display: "flex", flexDirection: "column", gap: "15px", animation: "slideIn 0.3s ease" },
+        input: { padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "14px" },
+        select: { padding: "10px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "14px", backgroundColor: "#fff" },
+        buttonPrimary: { padding: "10px 18px", borderRadius: "6px", border: "none", backgroundColor: "#007bff", color: "#fff", cursor: "pointer", fontWeight: "bold" },
+        buttonDanger: { padding: "10px 18px", borderRadius: "6px", border: "none", backgroundColor: "#dc3545", color: "#fff", cursor: "pointer", fontWeight: "bold" },
+        buttonAdd: { backgroundColor: "#28a745", color: "#fff", padding: "10px 18px", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" },
+        table: { width: "100%", borderCollapse: "collapse", marginTop: "20px" },
+        th: { padding: "12px", backgroundColor: "#f2f2f2", textAlign: "left", borderBottom: "2px solid #ddd" },
+        td: { padding: "10px", borderBottom: "1px solid #ddd" },
+        actionButtons: { display: "flex", gap: "8px" },
     };
 
     return (
         <div style={{ padding: "20px" }}>
-            <h1 style={{ marginBottom: "20px" }}>User Management</h1>
+            <span style={{ fontWeight: "bold", fontSize: "16px", padding: "0 8px", color: "black" }}>Users Management</span>
 
-            {/* Add User Button */}
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
-                <button style={styles.buttonAdd} onClick={() => setShowForm(true)}>
-                    + Add User
-                </button>
+                <button style={styles.buttonAdd} onClick={() => setShowForm(true)}>+ Add User</button>
             </div>
 
-            {/* Add/Edit User Modal */}
             {showForm && (
                 <div style={styles.overlay}>
                     <div style={styles.sidebar}>
                         <h3>{editId ? "Edit User" : "Add New User"}</h3>
-                        <input
-                            style={styles.input}
-                            name="name"
-                            placeholder="Full Name"
-                            value={formData.name}
-                            onChange={handleChange}
-                        />
-                        <input
-                            style={styles.input}
-                            name="email"
-                            placeholder="Email"
-                            value={formData.email}
-                            onChange={handleChange}
-                        />
-                        <input
-                            style={styles.input}
-                            type="password"
-                            name="password"
-                            placeholder={editId ? "New Password (optional)" : "Password"}
-                            value={formData.password}
-                            onChange={handleChange}
-                        />
-                        <select
-                            style={styles.select}
-                            name="role"
-                            value={formData.role}
-                            onChange={handleChange}
-                        >
+                        <input style={styles.input} name="name" placeholder="Full Name" value={formData.name} onChange={handleChange} />
+                        <input style={styles.input} name="email" placeholder="Email" value={formData.email} onChange={handleChange} />
+                        <input style={styles.input} type="password" name="password" placeholder={editId ? "New Password (optional)" : "Password"} value={formData.password} onChange={handleChange} />
+                        <select style={styles.select} name="role" value={formData.role} onChange={handleChange}>
                             <option value="">Select Role</option>
-                            {roles.map((r) => (
-                                <option key={r.id} value={r.name}>
-                                    {r.name}
-                                </option>
-                            ))}
+                            {roles.map((r) => <option key={r.id} value={r.name}>{r.name}</option>)}
                         </select>
 
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                             {editId ? (
-                                <button style={styles.buttonPrimary} onClick={updateUser}>
-                                    Update
-                                </button>
+                                <button style={styles.buttonPrimary} onClick={updateUser}>Update</button>
                             ) : (
-                                <button style={styles.buttonPrimary} onClick={addUser}>
-                                    Save
-                                </button>
+                                <button style={styles.buttonPrimary} onClick={addUser}>Save</button>
                             )}
-                            <button style={styles.buttonDanger} onClick={resetForm}>
-                                Cancel
-                            </button>
+                            <button style={styles.buttonDanger} onClick={resetForm}>Cancel</button>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Users Table */}
             <table style={styles.table}>
                 <thead>
                     <tr>
@@ -264,35 +159,21 @@ function Users() {
                     </tr>
                 </thead>
                 <tbody>
-                    {users.length > 0 ? (
-                        users.map((u) => (
-                            <tr key={u.id}>
-                                <td style={styles.td}>{u.name}</td>
-                                <td style={styles.td}>{u.email}</td>
-                                <td style={styles.td}>{u.role}</td>
-                                <td style={styles.td}>
-                                    <div style={styles.actionButtons}>
-                                        <button
-                                            style={styles.buttonPrimary}
-                                            onClick={() => editUser(u)}
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            style={styles.buttonDanger}
-                                            onClick={() => deleteUser(u.id)}
-                                        >
-                                            Delete
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td style={styles.td} colSpan="4" align="center">
-                                No users found.
+                    {users.length > 0 ? users.map((u) => (
+                        <tr key={u.id}>
+                            <td style={styles.td}>{u.name}</td>
+                            <td style={styles.td}>{u.email}</td>
+                            <td style={styles.td}>{u.role}</td>
+                            <td style={styles.td}>
+                                <div style={styles.actionButtons}>
+                                    <button style={styles.buttonPrimary} onClick={() => editUser(u)}>Edit</button>
+                                    <button style={styles.buttonDanger} onClick={() => deleteUser(u.id)}>Delete</button>
+                                </div>
                             </td>
+                        </tr>
+                    )) : (
+                        <tr>
+                            <td style={styles.td} colSpan="4" align="left">No users found.</td>
                         </tr>
                     )}
                 </tbody>

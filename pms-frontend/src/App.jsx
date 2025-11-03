@@ -5,7 +5,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import ProtectedRoute from "./components/ProtectedRoute";
-
+import DocumentManagement from "./pages/DocumentManagement";
 import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
 import Tasks from "./pages/Tasks";
@@ -15,6 +15,10 @@ import Users from "./pages/Users_Management/Users";
 import Roles from "./pages/Users_Management/Roles";
 import Permissions from "./pages/Users_Management/Permissions";
 import Login from "./components/Login";
+
+import Activity from "./pages/planning/Activity";
+import Material from "./pages/planning/Resource/Material";
+import HumanResource from "./pages/planning/Resource/Human_resource";
 
 import { DataProvider, DataContext } from "./context/DataContext";
 import { ROLES } from "./constants/roles";
@@ -89,6 +93,31 @@ function App() {
                                 }
                             />
                             <Route
+                                path="/planning/activity"
+                                element={
+                                    <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.USER]}>
+                                        <Activity />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/planning/Resource/Material"
+                                element={
+                                    <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.USER]}>
+                                        <Material />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/planning/Resource/human-resource"
+                                element={
+                                    <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.USER]}>
+                                        <HumanResource />
+                                    </ProtectedRoute>
+                                }
+                            />
+
+                            <Route
                                 path="/reports"
                                 element={
                                     <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
@@ -101,6 +130,14 @@ function App() {
                                 element={
                                     <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
                                         <Settings />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/documents"
+                                element={
+                                    <ProtectedRoute>
+                                        <DocumentManagement />
                                     </ProtectedRoute>
                                 }
                             />

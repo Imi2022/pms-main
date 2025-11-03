@@ -68,8 +68,8 @@ function Login() {
 const styles = {
     container: {
         display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+        justifyContent: "left",
+        alignItems: "left",
         height: "100vh",
         backgroundColor: "#f0f2f5",
     },
@@ -79,7 +79,7 @@ const styles = {
         borderRadius: "10px",
         backgroundColor: "#fff",
         boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-        textAlign: "center",
+        textAlign: "left",
     },
     form: {
         display: "flex",

@@ -6,12 +6,18 @@ import { DataContext } from "../context/DataContext";
 const ROLES = {
     ADMIN: "Admin",
     PROJECT_MANAGER: "Project Manager",
-    USER: "User"
+    USER: "User",
 };
+
 function Tasks() {
     const { users, projects, currentUser } = useContext(DataContext);
     const [tasks, setTasks] = useState([]);
-    const [taskData, setTaskData] = useState({ title: "", project_id: "", assigned_to: "", status: "todo" });
+    const [taskData, setTaskData] = useState({
+        title: "",
+        project_id: "",
+        assigned_to: "",
+        status: "todo",
+    });
     const [editId, setEditId] = useState(null);
     const [showForm, setShowForm] = useState(false);
     const [filteredProject, setFilteredProject] = useState(null);
@@ -19,6 +25,7 @@ function Tasks() {
     const location = useLocation();
     const API_URL = "http://localhost:5000/api/tasks";
 
+    // Fetch all tasks
     useEffect(() => {
         fetchTasks();
     }, []);
@@ -32,15 +39,21 @@ function Tasks() {
         }
     };
 
+    // Filter tasks by project from URL query
     useEffect(() => {
         const params = new URLSearchParams(location.search);
         const projectId = params.get("project_id");
 
         if (projectId && projects.length > 0) {
-            const selectedProject = projects.find(p => String(p.project_id) === String(projectId));
+            const selectedProject = projects.find(
+                (p) => String(p.project_id) === String(projectId)
+            );
             if (selectedProject) {
                 setFilteredProject(selectedProject.project_id);
-                setTaskData(prev => ({ ...prev, project_id: selectedProject.project_id }));
+                setTaskData((prev) => ({
+                    ...prev,
+                    project_id: selectedProject.project_id,
+                }));
             }
         }
     }, [location.search, projects]);
@@ -49,6 +62,7 @@ function Tasks() {
         setTaskData({ ...taskData, [e.target.name]: e.target.value });
     };
 
+    // Create task
     const addTask = async () => {
         if (![ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)) {
             return alert("You are not allowed to add tasks.");
@@ -59,13 +73,20 @@ function Tasks() {
         try {
             const res = await axios.post(API_URL, taskData);
             setTasks([...tasks, res.data]);
-            setTaskData({ title: "", project_id: filteredProject || "", assigned_to: "", status: "todo" });
+            setTaskData({
+                title: "",
+                project_id: filteredProject || "",
+                assigned_to: "",
+                status: "todo",
+            });
             setShowForm(false);
             setEditId(null);
         } catch (err) {
-            console.error(err);
+            console.error("Failed to add task:", err);
         }
     };
+
+    // Edit existing task
     const editTask = (task) => {
         if (![ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)) {
             return alert("You are not allowed to edit tasks.");
@@ -74,45 +95,55 @@ function Tasks() {
             title: task.title,
             project_id: task.project_id,
             assigned_to: task.assigned_to,
-            status: task.status
+            status: task.status,
         });
         setEditId(task.task_id);
         setShowForm(true);
     };
 
-
+    // Update task
     const updateTask = async () => {
         try {
             const res = await axios.put(`${API_URL}/${editId}`, taskData);
-            setTasks(tasks.map(t => (t.task_id === editId ? res.data : t)));
-            setTaskData({ title: "", project_id: filteredProject || "", assigned_to: "", status: "todo" });
+            setTasks(tasks.map((t) => (t.task_id === editId ? res.data : t)));
+            setTaskData({
+                title: "",
+                project_id: filteredProject || "",
+                assigned_to: "",
+                status: "todo",
+            });
             setEditId(null);
             setShowForm(false);
         } catch (err) {
-            console.error(err);
+            console.error("Failed to update task:", err);
         }
     };
 
-        const deleteTask = async (id) => {
-            if (![ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)) {
-                return alert("You are not allowed to delete tasks.");
-            }
-            if (!window.confirm("Delete this task?")) return;
-            try {
-                await axios.delete(`${API_URL}/${id}`);
-                setTasks(tasks.filter(t => t.task_id !== id));
-            } catch (err) {
-                console.error(err);
-            }
+    // Delete task
+    const deleteTask = async (id) => {
+        if (![ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)) {
+            return alert("You are not allowed to delete tasks.");
+        }
+        if (!window.confirm("Delete this task?")) return;
+        try {
+            await axios.delete(`${API_URL}/${id}`);
+            setTasks(tasks.filter((t) => t.task_id !== id));
+        } catch (err) {
+            console.error("Failed to delete task:", err);
+        }
     };
 
-        const visibleTasks = tasks.filter(t =>
-            [ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)
-                ? (filteredProject ? t.project_id === Number(filteredProject) : true)
-                : t.assigned_to === currentUser.id && (!filteredProject || t.project_id === Number(filteredProject))
-        );
+    // Filter visible tasks
+    const visibleTasks = tasks.filter((t) =>
+        [ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)
+            ? filteredProject
+                ? t.project_id === Number(filteredProject)
+                : true
+            : t.assigned_to === currentUser.id &&
+            (!filteredProject || t.project_id === Number(filteredProject))
+    );
 
-
+    // Inline styles
     const styles = {
         buttonPrimary: {
             padding: "8px 16px",
@@ -122,7 +153,6 @@ function Tasks() {
             color: "#fff",
             cursor: "pointer",
             fontWeight: "bold",
-            transition: "background-color 0.2s",
         },
         buttonDanger: {
             padding: "8px 16px",
@@ -132,7 +162,6 @@ function Tasks() {
             color: "#fff",
             cursor: "pointer",
             fontWeight: "bold",
-            transition: "background-color 0.2s",
         },
         table: {
             width: "100%",
@@ -160,7 +189,7 @@ function Tasks() {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            zIndex: 1000
+            zIndex: 1000,
         },
         modalContent: {
             backgroundColor: "#fff",
@@ -169,35 +198,42 @@ function Tasks() {
             width: "350px",
             display: "flex",
             flexDirection: "column",
-            gap: "12px"
+            gap: "12px",
         },
         input: {
             padding: "10px",
             borderRadius: "6px",
             border: "1px solid #ccc",
-            fontSize: "14px"
+            fontSize: "14px",
         },
         select: {
             padding: "10px",
             borderRadius: "6px",
             border: "1px solid #ccc",
             fontSize: "14px",
-            backgroundColor: "#fff"
+            backgroundColor: "#fff",
         },
         actionButtons: {
             display: "flex",
-            gap: "8px"
-        }
+            gap: "8px",
+        },
     };
 
     return (
         <div style={{ padding: "20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "15px" }}>
-                <h1>Tasks {filteredProject ? `for "${projects.find(p => p.project_id === filteredProject)?.title}"` : ""}</h1>
-                {([ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role)) && (
-                    <button style={styles.buttonPrimary} onClick={() => setShowForm(true)}>+ Add Task</button>
-                )}
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "13px" }}>
+                <h1>
+                    Tasks{" "}
+                    {filteredProject
+                        ? `for "${projects.find((p) => p.project_id === filteredProject)?.title}"`
+                        : ""}
+                </h1>
 
+                {[ROLES.ADMIN, ROLES.PROJECT_MANAGER].includes(currentUser.role) && (
+                    <button style={styles.buttonPrimary} onClick={() => setShowForm(true)}>
+                        + Add Task
+                    </button>
+                )}
             </div>
 
             {showForm && (
@@ -221,8 +257,10 @@ function Tasks() {
                             disabled={!!filteredProject}
                         >
                             <option value="">Select Project</option>
-                            {projects.map(p => (
-                                <option key={p.project_id} value={p.project_id}>{p.title}</option>
+                            {projects.map((p) => (
+                                <option key={p.project_id} value={p.project_id}>
+                                    {p.title}
+                                </option>
                             ))}
                         </select>
 
@@ -233,12 +271,19 @@ function Tasks() {
                             onChange={handleChange}
                         >
                             <option value="">Assign to user</option>
-                            {users.map(u => (
-                                <option key={u.id} value={u.id}>{u.name} ({u.role})</option>
+                            {users.map((u) => (
+                                <option key={u.id} value={u.id}>
+                                    {u.name} ({u.role})
+                                </option>
                             ))}
                         </select>
 
-                        <select style={styles.select} name="status" value={taskData.status} onChange={handleChange}>
+                        <select
+                            style={styles.select}
+                            name="status"
+                            value={taskData.status}
+                            onChange={handleChange}
+                        >
                             <option value="todo">Todo</option>
                             <option value="inprogress">In Progress</option>
                             <option value="done">Done</option>
@@ -246,11 +291,23 @@ function Tasks() {
 
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                             {editId ? (
-                                <button style={styles.buttonPrimary} onClick={updateTask}>Update</button>
+                                <button style={styles.buttonPrimary} onClick={updateTask}>
+                                    Update
+                                </button>
                             ) : (
-                                <button style={styles.buttonPrimary} onClick={addTask}>Add</button>
+                                <button style={styles.buttonPrimary} onClick={addTask}>
+                                    Add
+                                </button>
                             )}
-                            <button style={styles.buttonDanger} onClick={() => { setShowForm(false); setEditId(null); }}>Cancel</button>
+                            <button
+                                style={styles.buttonDanger}
+                                onClick={() => {
+                                    setShowForm(false);
+                                    setEditId(null);
+                                }}
+                            >
+                                Cancel
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -267,31 +324,50 @@ function Tasks() {
                     </tr>
                 </thead>
                 <tbody>
-                    {visibleTasks.length > 0 ? visibleTasks.map(t => {
-                        const user = users.find(u => u.id === Number(t.assigned_to));
-                        const project = projects.find(p => p.project_id === Number(t.project_id));
-                        return (
-                            <tr key={t.task_id}>
-                                <td style={styles.td}>{t.title}</td>
-                                <td style={styles.td}>{project?.title}</td>
-                                <td style={styles.td}>{user ? `${user.name} (${user.role})` : ""}</td>
-                                <td style={styles.td}>{t.status}</td>
-                                <td style={styles.td}>
-                                    <div style={styles.actionButtons}>
-                                        <button style={styles.buttonPrimary} onClick={() => editTask(t)}>Edit</button>
-                                        <button style={styles.buttonDanger} onClick={() => deleteTask(t.task_id)}>Delete</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        )
-                    }) : (
+                    {visibleTasks.length > 0 ? (
+                        visibleTasks.map((t) => {
+                            const user = users.find((u) => u.id === Number(t.assigned_to));
+                            const project = projects.find(
+                                (p) => p.project_id === Number(t.project_id)
+                            );
+                            return (
+                                <tr key={t.task_id}>
+                                    <td style={styles.td}>{t.title}</td>
+                                    <td style={styles.td}>{project?.title}</td>
+                                    <td style={styles.td}>
+                                        {user ? `${user.name} (${user.role})` : ""}
+                                    </td>
+                                    <td style={styles.td}>{t.status}</td>
+                                    <td style={styles.td}>
+                                        <div style={styles.actionButtons}>
+                                            <button
+                                                style={styles.buttonPrimary}
+                                                onClick={() => editTask(t)}
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                style={styles.buttonDanger}
+                                                onClick={() => deleteTask(t.task_id)}
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        })
+                    ) : (
                         <tr>
-                            <td colSpan="5" style={{ textAlign: "center", padding: "15px" }}>No tasks {filteredProject ? "for this project" : "available"}</td>
+                            <td colSpan="5" style={{ textAlign: "left", padding: "15px" }}>
+                                No tasks {filteredProject ? "for this project" : "available"}
+                            </td>
                         </tr>
                     )}
                 </tbody>
             </table>
         </div>
     );
-};
+}
+
 export default Tasks;
