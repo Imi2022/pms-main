@@ -25,11 +25,11 @@ const getProjectById = async(id) => {
 };
 
 // ---------- CREATE new project ----------
-const createProject = async(title, description, start_date, end_date, created_by) => {
+const createProject = async(title, manager, start_date, end_date, created_by) => {
     const result = await pool.query(
-        `INSERT INTO projects (title, description, start_date, end_date, created_by, status)
+        `INSERT INTO projects (title, manager, start_date, end_date, created_by, status)
          VALUES ($1, $2, $3, $4, $5, 'pending')
-         RETURNING *`, [title, description, start_date || null, end_date || null, created_by]
+         RETURNING *`, [title, manager, start_date || null, end_date || null, created_by]
     );
     return result.rows[0];
 };
@@ -55,14 +55,14 @@ const approveProject = async(id, approved_by) => {
 };
 
 // ---------- UPDATE project ----------
-const updateProject = async(id, title, description, start_date, end_date, approved_at) => {
+const updateProject = async(id, title, manager, start_date, end_date, approved_at) => {
     const status = computeStatus(start_date, end_date, approved_at);
 
     const result = await pool.query(
         `UPDATE projects
-         SET title = $1, description = $2, start_date = $3, end_date = $4, status = $5
+         SET title = $1, manager = $2, start_date = $3, end_date = $4, status = $5
          WHERE project_id = $6
-         RETURNING *`, [title, description, start_date || null, end_date || null, status, id]
+         RETURNING *`, [title, manager, start_date || null, end_date || null, status, id]
     );
     return result.rows[0];
 };

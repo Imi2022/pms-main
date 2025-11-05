@@ -7,7 +7,7 @@ const pool = require('../config/db');
 // ---------- GET all activities ----------
 const getAllActivities = async() => {
     const result = await pool.query(`
-        SELECT a.*, p.project_name 
+        SELECT a.*, p.project_title 
         FROM activities a
         JOIN projects p ON a.project_id = p.id
         ORDER BY a.id ASC
@@ -18,7 +18,7 @@ const getAllActivities = async() => {
 // ---------- GET activity by ID ----------
 const getActivityById = async(id) => {
     const result = await pool.query(`
-        SELECT a.*, p.project_name 
+        SELECT a.*, p.project_title 
         FROM activities a
         JOIN projects p ON a.project_id = p.id
         WHERE a.id = $1

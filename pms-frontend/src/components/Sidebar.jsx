@@ -111,17 +111,17 @@ function Sidebar({ isOpen }) {
                         </button>
                         <ul style={dropdownStyle(showUserManagement)}>
                             <li>
-                                <Link to="/users" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Users">
+                                <Link to="/users" style={{ display: "flex", alignItems: "center", color: "blue", padding: "4px 0 4px 24px" }} title="Users">
                                     Users
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/roles" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Roles">
+                                <Link to="/roles" style={{ display: "flex", alignItems: "center", color: "blue", padding: "4px 0 4px 24px" }} title="Roles">
                                     Roles
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/permissions" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Permissions">
+                                <Link to="/permissions" style={{ display: "flex", alignItems: "center", color: "blue", padding: "4px 0 4px 24px" }} title="Permissions">
                                     Permissions
                                 </Link>
                             </li>
@@ -141,27 +141,33 @@ function Sidebar({ isOpen }) {
                         </button>
                         <ul style={dropdownStyle(showPlanning)}>
                             <li>
-                                <Link to="/planning/activity" style={{ display: "flex", alignItems: "center", padding: "4px 0 4px 24px" }} title="Activity">
+                                <Link
+                                    to="/planning/activity"
+                                    style={{ display: "flex", alignItems: "center", color: "blue", padding: "4px 0 4px 24px" }}
+                                    title="Activity"
+                                >
                                     Activity
                                 </Link>
                             </li>
+
                             <li>
-                                <button onClick={toggleResource} style={{ ...buttonBaseStyle, fontWeight: "normal", fontSize: "13px" }} title="Resource">
-                                    <span style={{ display: isOpen ? "inline" : "none" }}>Resource</span>
-                                    {isOpen && <span style={arrowStyle(showResource)}>&#9654;</span>}
-                                </button>
-                                <ul style={dropdownStyle(showResource)}>
-                                    <li>
-                                        <Link to="/planning/resource/human-resource" style={{ display: "block", padding: "4px 0 4px 40px" }} title="Human Resource">
-                                            Human Resource
-                                        </Link>
-                                    </li>
-                                    <li>
-                                        <Link to="/planning/resource/material" style={{ display: "block", padding: "4px 0 4px 40px" }} title="Material">
-                                            Material
-                                        </Link>
-                                    </li>
-                                </ul>
+                                <Link
+                                    to="/planning/Resource/human-resource"
+                                    style={{ display: "flex", alignItems: "center", color: "blue", padding: "4px 0 4px 24px" }}
+                                    title="Human Resource"
+                                >
+                                    Human Resource
+                                </Link>
+                            </li>
+
+                            <li>
+                                <Link
+                                    to="/planning/Resource/material"
+                                    style={{ display: "flex", alignItems: "center", color: "blue", padding: "4px 0 4px 24px" }}
+                                    title="Material"
+                                >
+                                    Material
+                                </Link>
                             </li>
                         </ul>
                     </li>
@@ -192,7 +198,7 @@ function Sidebar({ isOpen }) {
                 </li>
 
                 {/* Document Management */}
-                {/* Document Management */}
+
                 <li>
                     <Link
                         to="/documents"

@@ -68,9 +68,9 @@ function Login() {
 const styles = {
     container: {
         display: "flex",
-        justifyContent: "left",
+        justifyContent: "center",
         alignItems: "left",
-        height: "100vh",
+        height: "50vh",
         backgroundColor: "#f0f2f5",
     },
     card: {

@@ -24,6 +24,7 @@ import { DataProvider, DataContext } from "./context/DataContext";
 import { ROLES } from "./constants/roles";
 import logo from "./images/logo.png";
 
+
 import "./styles/app.css";
 
 function AppWrapper() {

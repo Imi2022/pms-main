@@ -76,18 +76,18 @@ const getProjectWithTasks = async(req, res) => {
 // ==============================
 const createProject = async(req, res) => {
     try {
-        const { title, description, start_date, end_date, created_by, approved_by } = req.body;
+        const { title, manager, start_date, end_date, created_by, approved_by } = req.body;
 
-        if (!title || !description) {
-            return res.status(400).json({ error: 'Title and description are required' });
+        if (!title || !manager) {
+            return res.status(400).json({ error: 'Title and manager are required' });
         }
 
         const status = computeStatus(start_date, end_date, approved_by);
 
         const result = await pool.query(
-            `INSERT INTO projects (title, description, start_date, end_date, status, created_by, approved_by)
+            `INSERT INTO projects (title, manager, start_date, end_date, status, created_by, approved_by)
              VALUES ($1, $2, $3, $4, $5, $6, $7)
-             RETURNING *`, [title, description, start_date || null, end_date || null, status, created_by || 1, approved_by || null]
+             RETURNING *`, [title, manager, start_date || null, end_date || null, status, created_by || 1, approved_by || null]
         );
 
         res.status(201).json(result.rows[0]);
@@ -102,15 +102,15 @@ const createProject = async(req, res) => {
 // ==============================
 const updateProject = async(req, res) => {
     const { id } = req.params;
-    const { title, description, start_date, end_date, approved_by } = req.body;
+    const { title, manager, start_date, end_date, approved_by } = req.body;
     try {
         const status = computeStatus(start_date, end_date, approved_by);
 
         const result = await pool.query(
             `UPDATE projects
-             SET title=$1, description=$2, start_date=$3, end_date=$4, status=$5, approved_by=$6
+             SET title=$1, manager=$2, start_date=$3, end_date=$4, status=$5, approved_by=$6
              WHERE project_id=$7
-             RETURNING *`, [title, description, start_date || null, end_date || null, status, approved_by || null, id]
+             RETURNING *`, [title, manager, start_date || null, end_date || null, status, approved_by || null, id]
         );
 
         if (!result.rows.length) return res.status(404).json({ error: 'Project not found' });

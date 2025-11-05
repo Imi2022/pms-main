@@ -13,7 +13,7 @@ function Projects() {
     const { projects, setProjects, tasks, users, currentUser } = useContext(DataContext);
     const [formData, setFormData] = useState({
         title: "",
-        description: "",
+        manager: "",  // stores user ID
         start_date: "",
         end_date: "",
     });
@@ -35,11 +35,11 @@ function Projects() {
     const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
     const addProject = async () => {
-        if (!formData.title || !formData.description) return alert("All fields are required!");
+        if (!formData.title || !formData.manager) return alert("All fields are required!");
         try {
             const res = await axios.post(API_URL, { ...formData, created_by: currentUser.id });
             setProjects([...projects, res.data]);
-            setFormData({ title: "", description: "", start_date: "", end_date: "" });
+            setFormData({ title: "", manager: "", start_date: "", end_date: "" });
             setShowForm(false);
         } catch (err) { console.error(err); }
     };
@@ -47,7 +47,7 @@ function Projects() {
     const editProject = (project) => {
         setFormData({
             title: project.title,
-            description: project.description,
+            manager: project.manager || "",
             start_date: project.start_date ? project.start_date.split("T")[0] : "",
             end_date: project.end_date ? project.end_date.split("T")[0] : "",
         });
@@ -59,13 +59,12 @@ function Projects() {
         try {
             const res = await axios.put(`${API_URL}/${editId}`, formData);
             setProjects(projects.map(p => (p.project_id === editId ? res.data : p)));
-            setFormData({ title: "", description: "", start_date: "", end_date: "" });
+            setFormData({ title: "", manager: "", start_date: "", end_date: "" });
             setEditId(null);
             setShowForm(false);
         } catch (err) { console.error(err); }
     };
 
-    // Approve project (only Project Manager)
     const approveProject = async (id) => {
         if (currentUser.role !== ROLES.PROJECT_MANAGER) return alert("Only Project Managers can approve projects.");
         try {
@@ -92,7 +91,7 @@ function Projects() {
         input: { padding: "8px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "14px" },
         table: { width: "100%", borderCollapse: "collapse", marginTop: "10px" },
         th: { padding: "8px", backgroundColor: "#f4f4f4", textAlign: "left", borderBottom: "1px solid #ddd" },
-        td: { padding: "8px", borderBottom: "1px solid #ddd" },
+        td: { padding: "8px", borderBottom: "1px solid #ddd", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", maxWidth: "150px" },
         button: { backgroundColor: "#007bff", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer" },
         secondaryButton: { backgroundColor: "#6c757d", color: "#fff", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer" }
     };
@@ -114,14 +113,39 @@ function Projects() {
                 <div style={styles.overlay}>
                     <div style={styles.modal}>
                         <h3>{editId ? "Update Project" : "Register New Project"}</h3>
-                        <input style={styles.input} name="title" placeholder="Project Title" value={formData.title} onChange={handleChange} />
-                        <textarea style={styles.input} name="description" placeholder="Description" value={formData.description} onChange={handleChange} />
+                        <input
+                            style={styles.input}
+                            name="title"
+                            placeholder="Project Title"
+                            value={formData.title}
+                            onChange={handleChange}
+                        />
+
+                        {/* Manager Dropdown */}
+                        <label>Project Manager:</label>
+                        <select
+                            name="manager"
+                            style={styles.input}
+                            value={formData.manager}
+                            onChange={handleChange}
+                        >
+                            <option value="">Select a Manager</option>
+                            {users.map((u) => (
+                                <option key={u.id} value={u.id}>{u.name}</option>
+                            ))}
+                        </select>
+
                         <label>Start Date:</label>
                         <input style={styles.input} type="date" name="start_date" value={formData.start_date} onChange={handleChange} />
                         <label>End Date:</label>
                         <input style={styles.input} type="date" name="end_date" value={formData.end_date} onChange={handleChange} />
+
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
-                            {editId ? <button style={styles.button} onClick={updateProject}>Update</button> : <button style={styles.button} onClick={addProject}>Add</button>}
+                            {editId ? (
+                                <button style={styles.button} onClick={updateProject}>Update</button>
+                            ) : (
+                                <button style={styles.button} onClick={addProject}>Add</button>
+                            )}
                             <button style={styles.secondaryButton} onClick={() => { setShowForm(false); setEditId(null); }}>Cancel</button>
                         </div>
                     </div>
@@ -134,7 +158,7 @@ function Projects() {
                     <div style={styles.modal}>
                         <h3>Project Details</h3>
                         <p><strong>Title:</strong> {viewProjectData.title}</p>
-                        <p><strong>Description:</strong> {viewProjectData.description || "-"}</p>
+                        <p><strong>Manager:</strong> {users.find(u => u.id === viewProjectData.manager)?.name || "-"}</p>
                         <p><strong>Status:</strong> {viewProjectData.status || "-"}</p>
                         <p><strong>Start Date:</strong> {formatDate(viewProjectData.start_date)}</p>
                         <p><strong>End Date:</strong> {formatDate(viewProjectData.end_date)}</p>
@@ -166,8 +190,6 @@ function Projects() {
                         <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "15px" }}>
                             <button style={styles.button} onClick={() => navigate(`/tasks?project_id=${viewProjectData.project_id}`)}>+ Add Task</button>
                             <button style={styles.button} onClick={() => navigate(`//projects/${viewProjectData.project_id}`)}>+ Details</button>
-
-
                             <button style={styles.secondaryButton} onClick={() => setViewProjectData(null)}>Close</button>
                         </div>
                     </div>
@@ -179,7 +201,7 @@ function Projects() {
                 <thead>
                     <tr>
                         <th style={styles.th}>Title</th>
-                        <th style={styles.th}>Description</th>
+                        <th style={styles.th}>Manager</th>
                         <th style={styles.th}>Status</th>
                         <th style={styles.th}>Start Date</th>
                         <th style={styles.th}>End Date</th>
@@ -190,7 +212,7 @@ function Projects() {
                     {projects.length > 0 ? projects.map(p => (
                         <tr key={p.project_id}>
                             <td style={styles.td}>{p.title}</td>
-                            <td style={styles.td}>{p.description || "-"}</td>
+                            <td style={styles.td}>{users.find(u => u.id === p.manager)?.name || "-"}</td>
                             <td style={styles.td}>{p.status || "-"}</td>
                             <td style={styles.td}>{formatDate(p.start_date)}</td>
                             <td style={styles.td}>{formatDate(p.end_date)}</td>

@@ -13,6 +13,7 @@ function Activities() {
     const [editId, setEditId] = useState(null);
     const [showForm, setShowForm] = useState(false);
 
+
     // Load activities from API
     useEffect(() => {
         fetch("http://localhost:5000/api/activities")
@@ -94,7 +95,7 @@ function Activities() {
         setShowForm(false);
     };
 
-    // Styles remain same as your current setup
+    // Styles
     const styles = {
         overlay: { position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", backgroundColor: "rgba(0,0,0,0.4)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 },
         sidebar: { width: "380px", backgroundColor: "#fff", padding: "30px", borderRadius: "12px", boxShadow: "0 12px 30px rgba(0,0,0,0.25)", display: "flex", flexDirection: "column", gap: "15px", animation: "slideIn 0.3s ease" },
@@ -107,6 +108,12 @@ function Activities() {
         th: { padding: "12px", backgroundColor: "#f2f2f2", textAlign: "left", borderBottom: "2px solid #ddd" },
         td: { padding: "10px", borderBottom: "1px solid #ddd" },
         actionButtons: { display: "flex", gap: "8px" },
+    };
+
+    // Helper to get project title from project_id
+    const getProjectTitle = (project_id) => {
+        const project = projects.find((p) => p.project_id === project_id);
+        return project ? project.title : "-";
     };
 
     return (
@@ -130,7 +137,7 @@ function Activities() {
                         >
                             <option value="">Select Project</option>
                             {projects.map((p) => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
+                                <option key={p.project_id} value={p.project_id}>{p.title}</option>
                             ))}
                         </select>
 
@@ -164,7 +171,7 @@ function Activities() {
                     {activities.length > 0 ? (
                         activities.map((a) => (
                             <tr key={a.id}>
-                                <td style={styles.td}>{a.project_name}</td>
+                                <td style={styles.td}>{getProjectTitle(a.project_id)}</td>
                                 <td style={styles.td}>{a.activity_name}</td>
                                 <td style={styles.td}>{a.start_date?.split("T")[0]}</td>
                                 <td style={styles.td}>{a.end_date?.split("T")[0]}</td>
@@ -185,6 +192,8 @@ function Activities() {
             </table>
         </div>
     );
+
+
 }
 
 export default Activities;

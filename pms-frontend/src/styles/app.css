@@ -47,7 +47,7 @@ body {
     display: flex;
     align-items: left;
     justify-content: left;
-    background-color: #ecedeedc;
+    background-color: hwb(214 93% 4%);
     border-top-left-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     flex-shrink: 0;
@@ -64,7 +64,7 @@ body {
 
 .sidebar {
     width: 150px;
-    background-color: lab(100% 0.01 -0.01);
+    background-color: lch(100% 0.01 296.81);
     color: black;
     padding: 20px;
     display: flex;
@@ -158,7 +158,7 @@ body {
 
 .topbar {
     height: 60px;
-    background-color: #fff;
+    background-color: hsl(0, 5%, 92%);
     border-radius: 0 12px 12px 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     display: flex;
@@ -271,7 +271,7 @@ body {
 /* Individual card */
 
 .card {
-    background-color: white;
+    background-color: #9cdaa5;
     flex: 1 1 250px;
     /* grow/shrink and base width */
     max-width: 300px;
@@ -414,5 +414,191 @@ body {
         font-size: 18px;
         color: #333;
         text-align: left;
+    }
+}
+
+
+/* ===========================
+   REPORTS PAGE
+=========================== */
+
+
+/* Container for Reports page */
+
+.reports-container {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* Summary Cards (top row) */
+
+.reports-summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.reports-summary-card {
+    background-color: #377ad1;
+    flex: 1 1 200px;
+    max-width: 250px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reports-summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.reports-summary-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: hsl(0, 13%, 92%);
+    margin-bottom: 10px;
+}
+
+.reports-summary-card p {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+
+/* Filters */
+
+.reports-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    background-color: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    align-items: center;
+}
+
+.reports-filters select,
+.reports-filters button {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.reports-filters button {
+    background-color: hsl(212, 65%, 68%);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.reports-filters button:hover {
+    background-color: hsl(145, 85%, 60%);
+}
+
+
+/* Charts */
+
+.reports-charts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.reports-chart-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    flex: 1 1 300px;
+    max-width: 600px;
+}
+
+
+/* Reports Lists */
+
+.reports-list-card {
+    background-color: #f9fafb;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.reports-list-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.reports-list-card ul {
+    list-style: disc inside;
+    color: #333;
+}
+
+.status-badge {
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-completed {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.status-inprogress {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-pending {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+
+/* PDF Download Button */
+
+.reports-download-btn {
+    padding: 10px 18px;
+    background-color: hsl(212, 65%, 68%);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.reports-download-btn:hover {
+    background-color: hsl(212, 65%, 58%);
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .reports-summary-cards,
+    .reports-charts {
+        flex-direction: column;
+        align-items: center;
+    }
+    .reports-summary-card,
+    .reports-chart-card {
+        max-width: 90%;
+    }
+    .reports-filters {
+        flex-direction: column;
+        gap: 8px;
     }
 }

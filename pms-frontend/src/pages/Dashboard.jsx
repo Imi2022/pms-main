@@ -61,7 +61,7 @@ function Dashboard() {
         flex: 1,
         padding: "20px",
         borderRadius: "10px",
-        backgroundColor: "#fff",
+        backgroundColor: "#DCFCE7",
         boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
         textAlign: "left",
     };
